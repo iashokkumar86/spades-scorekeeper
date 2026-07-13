@@ -1,0 +1,58 @@
+// For local dev with SQLite, change provider back to "sqlite"
+// and set DATABASE_URL="file:./dev.db" in server/.env (do not commit).
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Game {
+  id            String   @id @default(cuid())
+  roomId        String   @unique
+  numberOfDecks Int      @default(1)
+  totalRounds   Int
+  currentRound  Int      @default(1)
+  status        String   @default("active") // active | finished
+  createdAt     DateTime @default(now())
+  teams         Team[]
+  rounds        Round[]
+}
+
+model Team {
+  id         String      @id @default(cuid())
+  gameId     String
+  name       String
+  avatar     String      @default("")
+  position   Int         @default(0)
+  score      Int         @default(0)
+  bags       Int         @default(0)
+  game       Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  roundTeams RoundTeam[]
+}
+
+model Round {
+  id          String      @id @default(cuid())
+  gameId      String
+  roundNumber Int
+  createdAt   DateTime    @default(now())
+  game        Game        @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  entries     RoundTeam[]
+
+  @@unique([gameId, roundNumber])
+}
+
+model RoundTeam {
+  id      String @id @default(cuid())
+  roundId String
+  teamId  String
+  bid     Int
+  tricks  Int
+  points  Int    @default(0)
+  round   Round  @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  team    Team   @relation(fields: [teamId], references: [id], onDelete: Cascade)
+
+  @@unique([roundId, teamId])
+}

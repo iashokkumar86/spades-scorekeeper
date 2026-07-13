@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: spades-scorekeeper
+    runtime: node
+    plan: free
+    buildCommand: npm run build && npx --prefix server prisma db push --schema server/prisma/schema.prisma
+    startCommand: npm start
+    envVars:
+      - key: DATABASE_URL
+        sync: false # set this in the Render dashboard (Supabase Postgres URL, or file:./prod.db for SQLite)
