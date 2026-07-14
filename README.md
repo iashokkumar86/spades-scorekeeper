@@ -1,0 +1,2 @@
+# spades-scorekeeper
+scorekeeper
